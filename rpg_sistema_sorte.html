@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RPG - Sistema de Sorte</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: #1d1d1d;
+      border: 2px solid #444;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.45);
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 0;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #bbb;
+      margin-bottom: 24px;
+    }
+
+    .menu {
+      display: grid;
+      gap: 12px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      border: 0;
+      border-radius: 10px;
+      background: #333;
+      color: white;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(.98);
+    }
+
+    .primary {
+      background: #7b2cff;
+    }
+
+    .danger {
+      background: #9b2226;
+    }
+
+    .panel {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 12px;
+      background: #292929;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border-radius: 9px;
+      border: 1px solid #555;
+      background: #111;
+      color: white;
+      font-size: 17px;
+      margin-bottom: 12px;
+    }
+
+    .result {
+      margin-top: 20px;
+      min-height: 70px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      border-radius: 12px;
+      background: #111;
+      padding: 15px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .chance {
+      color: #ccc;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .back {
+      margin-top: 12px;
+      background: #555;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <h1>🎲 RPG - Sistema de Sorte</h1>
+    <p class="subtitle">Escolha uma ação</p>
+
+    <div id="menu" class="menu">
+      <button onclick="mostrarDado()">🎲 Dado</button>
+      <button onclick="mostrarBatalha()">⚔️ Batalha</button>
+      <button onclick="mostrarEvento()">❓ Evento</button>
+    </div>
+
+    <section id="painel" class="panel hidden"></section>
+
+    <div id="resultado" class="result">Aguardando ação...</div>
+  </main>
+
+  <script>
+    function sorte(chances) {
+      let porcentagem;
+
+      if (chances < 3) porcentagem = 5;
+      else if (chances < 6) porcentagem = 10;
+      else if (chances < 9) porcentagem = 15;
+      else if (chances < 12) porcentagem = 20;
+      else if (chances < 15) porcentagem = 25;
+      else if (chances < 18) porcentagem = 30;
+      else if (chances < 21) porcentagem = 35;
+      else if (chances < 24) porcentagem = 40;
+      else if (chances < 27) porcentagem = 45;
+      else porcentagem = 50;
+
+      const resultado = Math.floor(Math.random() * 50) + 1;
+
+      return {
+        texto: resultado <= porcentagem ? "SIM! 🍀" : "NÃO! 💀",
+        porcentagem: porcentagem,
+        dado: resultado
+      };
+    }
+
+    function evento(chances) {
+      let porcentagem;
+
+      if (chances < 3) porcentagem = 5;
+      else if (chances < 6) porcentagem = 10;
+      else if (chances < 9) porcentagem = 15;
+      else if (chances < 12) porcentagem = 25;
+      else if (chances < 15) porcentagem = 30;
+      else if (chances < 18) porcentagem = 40;
+      else if (chances < 21) porcentagem = 45;
+      else if (chances < 24) porcentagem = 55;
+      else if (chances < 27) porcentagem = 60;
+      else porcentagem = 75;
+
+      const resultado = Math.floor(Math.random() * 75) + 1;
+
+      return {
+        texto: resultado < porcentagem ? "Evento liberado! ✨" : "Sem evento!",
+        porcentagem: porcentagem,
+        dado: resultado
+      };
+    }
+
+    function mostrarDado() {
+      const painel = document.getElementById("painel");
+
+      painel.classList.remove("hidden");
+      painel.innerHTML = `
+        <button class="primary" onclick="rolarDado()">🎲 ROLAR D20</button>
+        <button class="back" onclick="voltar()">Voltar</button>
+      `;
+
+      resultado("Pronto para rolar o dado.");
+    }
+
+    function rolarDado() {
+      const numero = Math.floor(Math.random() * 20) + 1;
+      resultado("🎲 Você tirou <strong>" + numero + "</strong> no D20!");
+    }
+
+    function mostrarBatalha() {
+      const painel = document.getElementById("painel");
+
+      painel.classList.remove("hidden");
+      painel.innerHTML = `
+        <label for="sorteBatalha">Sorte do personagem (0-30)</label>
+        <input id="sorteBatalha" type="number" min="0" max="30" value="15">
+        <button class="primary" onclick="testarBatalha()">⚔️ TESTAR SORTE</button>
+        <button class="back" onclick="voltar()">Voltar</button>
+      `;
+
+      resultado("Digite a sorte do personagem.");
+    }
+
+    function testarBatalha() {
+      const input = document.getElementById("sorteBatalha");
+      const chances = Number(input.value);
+
+      if (!Number.isFinite(chances) || chances < 0 || chances > 30) {
+        resultado("Digite uma sorte entre 0 e 30.");
+        return;
+      }
+
+      const r = sorte(chances);
+
+      resultado(`
+        ${r.texto}<br>
+        <small>Chance: ${r.porcentagem}% | Rolagem: ${r.dado}/50</small>
+      `);
+    }
+
+    function mostrarEvento() {
+      const painel = document.getElementById("painel");
+
+      painel.classList.remove("hidden");
+      painel.innerHTML = `
+        <label for="sorteEvento">Sorte do personagem (0-30)</label>
+        <input id="sorteEvento" type="number" min="0" max="30" value="15">
+        <button class="primary" onclick="testarEvento()">❓ TESTAR EVENTO</button>
+        <button class="back" onclick="voltar()">Voltar</button>
+      `;
+
+      resultado("Digite a sorte do personagem.");
+    }
+
+    function testarEvento() {
+      const input = document.getElementById("sorteEvento");
+      const chances = Number(input.value);
+
+      if (!Number.isFinite(chances) || chances < 0 || chances > 30) {
+        resultado("Digite uma sorte entre 0 e 30.");
+        return;
+      }
+
+      const r = evento(chances);
+
+      resultado(`
+        ${r.texto}<br>
+        <small>Chance: ${r.porcentagem}% | Rolagem: ${r.dado}/75</small>
+      `);
+    }
+
+    function resultado(texto) {
+      document.getElementById("resultado").innerHTML = texto;
+    }
+
+    function voltar() {
+      document.getElementById("painel").classList.add("hidden");
+      resultado("Aguardando ação...");
+    }
+  </script>
+</body>
+</html>
